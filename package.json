@@ -1,0 +1,15 @@
+{
+  "name": "print-facebook-post",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sitio web para maquetar e imprimir publicaciones de Facebook en PDF usando métodos oficiales de Meta o pegando el contenido.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check app.js && node --check server.js",
+    "build": "rm -rf dist && mkdir -p dist && cp index.html styles.css app.js dist/ && touch dist/.nojekyll"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

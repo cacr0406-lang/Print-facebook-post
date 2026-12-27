@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FB a PDF — Imprime publicaciones de Facebook</title>
+  <meta name="description" content="Convierte publicaciones de Facebook en un PDF limpio y listo para imprimir usando inserción oficial de Meta o pegando el contenido e imágenes.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231856a8'/%3E%3Cpath d='M10 12V7h12v5M10 21H8a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M10 17h12v8H10z' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="app-header no-print">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 9V2h12v7"></path>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8" rx="1"></rect>
+          </svg>
+        </span>
+        <div>
+          <h1 class="brand-title">Publicación de Facebook a PDF</h1>
+          <p class="brand-subtitle">Maqueta y guarda publicaciones listas para imprimir, sin bloqueos ni trucos.</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="btn-sample" class="btn btn-ghost">Cargar ejemplo</button>
+        <button type="button" id="btn-clear" class="btn btn-ghost">Limpiar</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="studio">
+    <section class="panel-controls no-print" aria-label="Controles de entrada">
+      <div class="tabs" role="tablist" aria-label="Método de entrada">
+        <button
+          type="button"
+          id="tab-url"
+          class="tab is-active"
+          role="tab"
+          aria-selected="true"
+          aria-controls="panel-url"
+          data-mode="url"
+        >Enlace oficial</button>
+        <button
+          type="button"
+          id="tab-manual"
+          class="tab"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-manual"
+          data-mode="manual"
+        >Pegar contenido</button>
+        <button
+          type="button"
+          id="tab-embed"
+          class="tab"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-embed"
+          data-mode="embed"
+        >Código Embed</button>
+      </div>
+
+      <div class="tab-panels">
+        <!-- Mode 1: Official URL / Embed / oEmbed -->
+        <div id="panel-url" class="tab-panel is-active" role="tabpanel" aria-labelledby="tab-url">
+          <form id="form-url" class="stack" novalidate>
+            <div class="field">
+              <label for="fb-url-input">Enlace de la publicación de Facebook</label>
+              <div class="input-row">
+                <input
+                  type="url"
+                  id="fb-url-input"
+                  name="fb-url"
+                  placeholder="https://www.facebook.com/pagina/posts/1234567890"
+                  autocomplete="off"
+                  spellcheck="false"
+                >
+                <button type="submit" id="btn-load-url" class="btn btn-primary">Cargar</button>
+              </div>
+              <p class="field-hint">Funciona con publicaciones públicas mediante la inserción oficial de Meta o la API oEmbed configurada en el servidor.</p>
+            </div>
+          </form>
+
+          <div id="url-status" class="status-box is-hidden" role="status" aria-live="polite"></div>
+
+          <div class="notice-card">
+            <h2 class="notice-title">Nota sobre el acceso de Facebook</h2>
+            <p>
+              Esta aplicación no intenta engañar a Facebook ni evadir sus sistemas antibots. Usa únicamente el widget oficial de inserción y la API oficial <code>oEmbed</code> de Meta (si configuras un token de aplicación).
+            </p>
+            <p>
+              Si una publicación es privada o el navegador no incluye el recuadro externo en el PDF, usa la pestaña
+              <button type="button" class="inline-link" data-switch-mode="manual">Pegar contenido</button>
+              para generar un PDF nítido y garantizado.
+            </p>
+          </div>
+
+          <div id="url-actions-extra" class="inline-actions is-hidden">
+            <button type="button" id="btn-copy-url-to-manual" class="btn btn-secondary">
+              Pasar enlace a "Pegar contenido"
+            </button>
+          </div>
+        </div>
+
+        <!-- Mode 2: Manual / Paste content (Guaranteed crisp PDF) -->
+        <div id="panel-manual" class="tab-panel" role="tabpanel" aria-labelledby="tab-manual" hidden>
+          <div class="stack">
+            <div class="grid-two">
+              <div class="field">
+                <label for="author-name">Autor o página</label>
+                <input type="text" id="author-name" placeholder="Ej. Diario Local">
+              </div>
+              <div class="field">
+                <label for="post-date">Fecha de la publicación</label>
+                <input type="text" id="post-date" placeholder="Ej. 27 dic 2026 · 14:30">
+              </div>
+            </div>
+
+            <div class="grid-two">
+              <div class="field">
+                <label for="author-handle">Usuario o categoría (opcional)</label>
+                <input type="text" id="author-handle" placeholder="Ej. @diariolocal · Público">
+              </div>
+              <div class="field">
+                <label for="manual-url">Enlace original (opcional)</label>
+                <input type="url" id="manual-url" placeholder="https://www.facebook.com/..." spellcheck="false">
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="post-text">Texto de la publicación</label>
+              <textarea
+                id="post-text"
+                rows="6"
+                placeholder="Pega aquí el texto exacto de la publicación de Facebook..."
+              ></textarea>
+            </div>
+
+            <div class="field">
+              <label for="avatar-input">Foto de perfil (opcional)</label>
+              <div class="file-row">
+                <input type="file" id="avatar-input" accept="image/*" class="file-input-hidden">
+                <label for="avatar-input" class="btn btn-secondary btn-sm">Elegir imagen</label>
+                <span id="avatar-filename" class="file-name">Sin archivo</span>
+                <button type="button" id="btn-remove-avatar" class="btn btn-ghost btn-sm is-hidden">Quitar</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="images-input">Imágenes o capturas de la publicación</label>
+              <div id="drop-zone" class="drop-zone" tabindex="0" role="button" aria-label="Subir o pegar imágenes">
+                <input type="file" id="images-input" accept="image/*" multiple class="file-input-hidden">
+                <p class="drop-zone-title">Arrastra imágenes aquí, haz clic o presiona <kbd>Ctrl</kbd>+<kbd>V</kbd></p>
+                <p class="drop-zone-sub">Puedes pegar capturas de pantalla directamente desde el portapapeles.</p>
+              </div>
+              <div id="image-thumbs" class="thumb-list" aria-live="polite"></div>
+            </div>
+
+            <fieldset class="fieldset">
+              <legend>Métricas (opcional)</legend>
+              <div class="grid-three">
+                <div class="field">
+                  <label for="metric-likes">Reacciones</label>
+                  <input type="text" id="metric-likes" placeholder="Ej. 248">
+                </div>
+                <div class="field">
+                  <label for="metric-comments">Comentarios</label>
+                  <input type="text" id="metric-comments" placeholder="Ej. 36">
+                </div>
+                <div class="field">
+                  <label for="metric-shares">Veces compartido</label>
+                  <input type="text" id="metric-shares" placeholder="Ej. 19">
+                </div>
+              </div>
+            </fieldset>
+          </div>
+        </div>
+
+        <!-- Mode 3: Official HTML Embed snippet -->
+        <div id="panel-embed" class="tab-panel" role="tabpanel" aria-labelledby="tab-embed" hidden>
+          <form id="form-embed" class="stack" novalidate>
+            <div class="field">
+              <label for="embed-code-input">Código de inserción oficial de Facebook</label>
+              <textarea
+                id="embed-code-input"
+                rows="6"
+                placeholder='<iframe src="https://www.facebook.com/plugins/post.php?href=..." ...></iframe>'
+                spellcheck="false"
+              ></textarea>
+              <p class="field-hint">En una publicación pública de Facebook, abre el menú <strong>···</strong> → <strong>Insertar</strong> → copia el código y pégalo aquí. Solo se aceptan direcciones oficiales de <code>facebook.com</code>.</p>
+            </div>
+            <div class="inline-actions">
+              <button type="submit" id="btn-load-embed" class="btn btn-primary">Mostrar inserción</button>
+            </div>
+          </form>
+          <div id="embed-status" class="status-box is-hidden" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <section class="print-options" aria-label="Opciones de formato PDF">
+        <h2 class="section-heading">Diseño del PDF</h2>
+
+        <div class="grid-two">
+          <div class="field">
+            <label for="paper-size">Tamaño de hoja</label>
+            <select id="paper-size">
+              <option value="letter">Carta (Letter)</option>
+              <option value="a4">A4 (210 × 297 mm)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="sheet-style">Estilo visual</label>
+            <select id="sheet-style">
+              <option value="card">Tarjeta social</option>
+              <option value="document">Documento editorial</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="doc-title-input">Encabezado de archivo (opcional)</label>
+          <input type="text" id="doc-title-input" placeholder="Ej. Respaldo de publicación — Caso #12">
+        </div>
+
+        <div class="toggle-list">
+          <label class="toggle md-switch">
+            <span class="md-switch-label">Mostrar enlace original al pie</span>
+            <input type="checkbox" id="opt-show-url" checked>
+            <span class="md-switch-track" aria-hidden="true">
+              <span class="md-switch-thumb"></span>
+            </span>
+          </label>
+          <label class="toggle md-switch">
+            <span class="md-switch-label">Mostrar fecha de impresión</span>
+            <input type="checkbox" id="opt-show-timestamp" checked>
+            <span class="md-switch-track" aria-hidden="true">
+              <span class="md-switch-thumb"></span>
+            </span>
+          </label>
+          <label class="toggle md-switch">
+            <span class="md-switch-label">Mostrar barra de métricas</span>
+            <input type="checkbox" id="opt-show-metrics" checked>
+            <span class="md-switch-track" aria-hidden="true">
+              <span class="md-switch-thumb"></span>
+            </span>
+          </label>
+        </div>
+
+        <button type="button" id="btn-print" class="btn btn-print">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          Imprimir / Guardar PDF
+        </button>
+        <p class="print-tip">En la ventana de impresión elige <strong>Guardar como PDF</strong> y desactiva "Encabezados y pies de página" para un resultado limpio.</p>
+      </section>
+    </section>
+
+    <section class="panel-preview" aria-label="Vista previa de impresión">
+      <div class="preview-toolbar no-print">
+        <span id="preview-label" class="preview-label">Vista previa · Carta · Tarjeta social</span>
+        <span id="preview-mode-badge" class="mode-badge">Sin contenido</span>
+      </div>
+
+      <div class="paper-stage">
+        <article id="print-sheet" class="paper sheet-letter style-card" aria-live="polite">
+          <!-- Optional document header -->
+          <header id="sheet-doc-header" class="sheet-doc-header is-hidden">
+            <span id="sheet-doc-title" class="sheet-doc-title"></span>
+            <span class="sheet-doc-source">Facebook</span>
+          </header>
+
+          <!-- Empty state -->
+          <div id="sheet-empty" class="sheet-empty">
+            <div class="empty-icon" aria-hidden="true">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="8" y1="13" x2="16" y2="13"></line>
+                <line x1="8" y1="17" x2="13" y2="17"></line>
+              </svg>
+            </div>
+            <h2>Tu hoja está lista</h2>
+            <p>Pega un enlace público de Facebook, usa el código de inserción oficial o pega el texto y capturas para generar el PDF.</p>
+            <button type="button" id="btn-empty-sample" class="btn btn-secondary btn-sm no-print">Probar con un ejemplo</button>
+          </div>
+
+          <!-- Official Embed / URL preview container -->
+          <div id="sheet-embed-view" class="sheet-embed-view is-hidden">
+            <div id="embed-mount" class="embed-mount"></div>
+            <p class="embed-print-note no-print">
+              Consejo: algunos navegadores dejan en blanco los recuadros externos de Facebook al guardar como PDF. Si te ocurre, cambia a <strong>Pegar contenido</strong> y adjunta el texto o una captura.
+            </p>
+          </div>
+
+          <!-- Manual Post Preview (Guaranteed crisp vector PDF) -->
+          <div id="sheet-manual-view" class="sheet-manual-view is-hidden">
+            <div class="post-card">
+              <div class="post-header">
+                <div id="preview-avatar" class="post-avatar" aria-hidden="true">F</div>
+                <div class="post-meta">
+                  <div id="preview-author" class="post-author">Autor de la publicación</div>
+                  <div class="post-submeta">
+                    <span id="preview-handle" class="is-hidden"></span>
+                    <span id="preview-submeta-sep" class="sep is-hidden">·</span>
+                    <span id="preview-date">Sin fecha</span>
+                  </div>
+                </div>
+                <div class="post-platform" aria-label="Origen: Facebook">
+                  <span class="fb-glyph" aria-hidden="true">f</span>
+                </div>
+              </div>
+
+              <div id="preview-text" class="post-body"></div>
+
+              <div id="preview-images" class="post-images is-hidden"></div>
+
+              <div id="preview-metrics" class="post-metrics is-hidden">
+                <span id="preview-likes" class="metric-item is-hidden"></span>
+                <span id="preview-comments" class="metric-item is-hidden"></span>
+                <span id="preview-shares" class="metric-item is-hidden"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Footer metadata -->
+          <footer id="sheet-footer" class="sheet-footer is-hidden">
+            <div id="footer-url-row" class="footer-row is-hidden">
+              <span class="footer-label">Fuente:</span>
+              <a id="footer-url-link" class="footer-link" href="#" target="_blank" rel="noopener noreferrer"></a>
+            </div>
+            <div id="footer-time-row" class="footer-row is-hidden">
+              <span class="footer-label">Generado el:</span>
+              <span id="footer-timestamp"></span>
+            </div>
+          </footer>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

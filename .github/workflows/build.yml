@@ -1,0 +1,46 @@
+name: Build y verificación
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Verificar y empaquetar sitio
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Verificar sintaxis JavaScript
+        run: npm run check
+
+      - name: Empaquetar archivos estáticos en dist/
+        run: npm run build
+
+      - name: Verificar salida en dist/
+        run: |
+          test -f dist/index.html
+          test -f dist/styles.css
+          test -f dist/app.js
+          test -f dist/.nojekyll
+          ls -lh dist/
+
+      - name: Subir artefacto compilado
+        uses: actions/upload-artifact@v4
+        with:
+          name: fb-a-pdf-web
+          path: dist/
+          retention-days: 30
